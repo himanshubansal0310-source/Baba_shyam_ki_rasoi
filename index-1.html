@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bansal Restaurant Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{--bg:#F5F3EF;--surface:#FFFFFF;--surface2:#EDE9E2;--border:#E0DBD2;--border2:#C5BFB4;--text:#18160F;--text2:#5A5248;--text3:#9C9488;--accent:#C94B0C;--accent-bg:#FEF0EA;--accent-hover:#A83C08;--green:#1B7A45;--green-bg:#E6F4ED;--green-border:#A7DCC0;--red:#B91C1C;--red-bg:#FEE2E2;--red-border:#FECACA;--amber:#92400E;--amber-bg:#FEF3C7;--amber-border:#FCD34D;--blue:#1D4ED8;--blue-bg:#DBEAFE;--blue-border:#93C5FD;--purple:#6D28D9;--purple-bg:#EDE9FE;--shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);--shadow-md:0 4px 12px rgba(0,0,0,.1);--shadow-lg:0 12px 32px rgba(0,0,0,.15);--radius:12px;--radius-sm:7px;--radius-xs:5px;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}
+a{color:var(--blue)}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;gap:12px}
+.content{padding:26px;flex:1}
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.logo-icon{width:38px;height:38px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:9px;box-shadow:0 2px 8px rgba(201,75,12,.3)}
+.logo h1{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.logo p{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{flex:1;padding:8px 6px}
+.nav-section{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:10px 10px 4px;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);border:none;background:none;width:100%;text-align:left;transition:all .13s;margin-bottom:1px;font-family:var(--font);font-weight:500}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent);font-weight:700}
+.nav-item .nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:10px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-weight:500}
+.topbar h2{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.date-badge{font-size:11.5px;color:var(--text3);background:var(--bg);padding:5px 11px;border-radius:100px;border:1px solid var(--border);font-weight:500;white-space:nowrap}
+.btn{padding:8px 15px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:var(--font);font-weight:600;transition:all .13s;white-space:nowrap;line-height:1}
+.btn:hover{background:var(--bg);border-color:var(--border)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 6px rgba(201,75,12,.25)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.btn-danger:hover{background:#FCA5A5}
+.btn-success{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--border);border-radius:var(--radius) var(--radius) 0 0}
+.metric-card.green::before{background:var(--green)}
+.metric-card.red::before{background:var(--red)}
+.metric-card.blue::before{background:var(--blue)}
+.metric-card.amber::before{background:#F59E0B}
+.metric-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.metric-value{font-size:27px;font-weight:800;letter-spacing:-.8px;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.metric-sub{font-size:12px;color:var(--text3);margin-top:5px;font-weight:500}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 14px;color:var(--text3);font-weight:700;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:var(--bg)}
+td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAF8}
+.empty-row td{text-align:center;padding:36px;color:var(--text3);font-size:13px}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.2px}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.badge-purple{background:var(--purple-bg);color:var(--purple)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-family:var(--font);transition:border .13s,box-shadow .13s}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,75,12,.12)}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+.modal-overlay{position:fixed;inset:0;background:rgba(24,22,15,.5);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .18s;backdrop-filter:blur(2px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:16px;padding:26px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:translateY(12px) scale(.99);transition:transform .18s}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-header h3{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:7px;transition:all .13s}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.page{display:none}
+.page.active{display:block}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.section-title{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.exp-bar-wrap{margin-bottom:12px}
+.exp-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;font-weight:500}
+.exp-bar{height:6px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.exp-bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.toast{position:fixed;bottom:26px;right:26px;background:var(--text);color:#fff;border-radius:var(--radius-sm);padding:13px 18px;font-size:13px;z-index:9999;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-lg);transform:translateY(14px);opacity:0;transition:all .22s;pointer-events:none;font-weight:600;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.att-staff-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;background:var(--surface);flex-wrap:wrap;gap:10px;transition:border-color .13s}
+.att-btn{padding:7px 14px;border-radius:100px;border:1.5px solid var(--border);background:var(--surface);font-size:12px;cursor:pointer;font-family:var(--font);font-weight:700;transition:all .13s}
+.att-btn.present{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.att-btn.absent{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.att-btn.half{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+/* ── REALTIME SYNC BAR ── */
+.sync-bar{background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:var(--radius-sm);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sync-dot.live{animation:livepulse 1.5s infinite}
+.sync-dot.error{background:var(--red)}
+.sync-dot.syncing{background:#F59E0B;animation:livepulse .6s infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.settle-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--bg);border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.avatar-sm{width:28px;height:28px;font-size:10px}
+.avatar-md{width:34px;height:34px;font-size:12px}
+.avatar-lg{width:40px;height:40px;font-size:14px}
+.info-box{background:var(--bg);border-radius:var(--radius-sm);padding:15px;border:1px solid var(--border)}
+/* Live badge */
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:#E6F4ED;color:var(--green);border:1px solid var(--green-border);padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:livepulse 1.5s infinite}
+@media(max-width:768px){
+  .sidebar{width:100%;height:auto;position:fixed;bottom:0;top:auto;left:0;right:0;flex-direction:row;border-right:none;border-top:1px solid var(--border);height:60px;overflow:hidden;z-index:200}
+  .logo{display:none}
+  .nav{display:flex;flex-direction:row;padding:0;overflow-x:auto;flex:1;align-items:center}
+  .nav-section{display:none}
+  .nav-item{flex-direction:column;gap:2px;padding:6px 8px;font-size:9px;min-width:56px;text-align:center;border-radius:0;margin-bottom:0}
+  .nav-item .nav-icon{font-size:18px;width:auto}
+  .sidebar-footer{display:none}
+  .main{margin-left:0;margin-bottom:60px}
+  .grid-4,.grid-3{grid-template-columns:repeat(2,1fr)}
+  .content{padding:14px}
+  .topbar{padding:10px 14px}
+}
+@media(max-width:480px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.form-row{flex-direction:column;gap:0}.metric-value{font-size:22px}}
+@media print{.sidebar,.topbar,.btn,.modal-overlay,.sync-bar{display:none!important}.main{margin:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🍽️</div>
+    <h1>Bansal Restaurant</h1>
+    <p>Management System</p>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</button>
+    <button class="nav-item" onclick="showPage('sales',this)"><span class="nav-icon">🧾</span> Sales / Bikri</button>
+    <button class="nav-item" onclick="showPage('expenses',this)"><span class="nav-icon">💸</span> Expenses</button>
+    <div class="nav-section">Staff</div>
+    <button class="nav-item" onclick="showPage('staff',this)"><span class="nav-icon">👥</span> Staff & Salary</button>
+    <button class="nav-item" onclick="showPage('attendance',this)"><span class="nav-icon">📅</span> Attendance</button>
+    <div class="nav-section">Partners</div>
+    <button class="nav-item" onclick="showPage('partners',this)"><span class="nav-icon">🤝</span> Partner Hisab</button>
+    <button class="nav-item" onclick="showPage('settlement',this)"><span class="nav-icon">⚖️</span> Settlement</button>
+    <div class="nav-section">Finance</div>
+    <button class="nav-item" onclick="showPage('accounts',this)"><span class="nav-icon">📒</span> Accounts</button>
+    <button class="nav-item" onclick="showPage('inventory',this)"><span class="nav-icon">📦</span> Inventory</button>
+    <div class="nav-section">Settings</div>
+    <button class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span> Sync Settings</button>
+  </nav>
+  <div class="sidebar-footer" id="sb-sync-status">📡 Sync: Not configured</div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+  <h2 id="page-title">Dashboard</h2>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span id="live-status"></span>
+    <span class="date-badge" id="today-date"></span>
+  </div>
+</header>
+<div class="content">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div id="dash-sync-bar" class="sync-bar" style="display:none">
+    <div style="display:flex;align-items:center;gap:9px">
+      <div class="sync-dot" id="dash-dot"></div>
+      <span style="font-size:13px;font-weight:700" id="dash-sync-msg">Connecting...</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="last-sync-time" style="font-size:11px;color:var(--text3);font-weight:600"></span>
+      <button class="btn btn-sm" onclick="syncNow(true)">🔄 Sync Now</button>
+    </div>
+  </div>
+  <div class="grid-4">
+    <div class="metric-card green"><div class="metric-label">Total Bikri</div><div class="metric-value" id="d-sales" style="color:var(--green)">₹0</div><div class="metric-sub" id="d-sales-sub">0 transactions</div></div>
+    <div class="metric-card red"><div class="metric-label">Total Kharcha</div><div class="metric-value" id="d-exp" style="color:var(--red)">₹0</div><div class="metric-sub">Expenses + Salary</div></div>
+    <div class="metric-card blue"><div class="metric-label">Total Staff</div><div class="metric-value" id="d-staff">0</div><div class="metric-sub" id="d-salary">Monthly: ₹0</div></div>
+    <div class="metric-card amber"><div class="metric-label">Net Profit/Loss</div><div class="metric-value" id="d-profit">₹0</div><div class="metric-sub" id="d-profit-sub">—</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Recent Bikri</div>
+      <div class="table-wrap"><table><thead><tr><th>Item</th><th>Amount</th><th>Date</th></tr></thead><tbody id="d-sales-tbl"><tr class="empty-row"><td colspan="3">Koi sales nahi</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Kharcha Breakdown</div>
+      <div id="d-exp-breakdown"><p style="color:var(--text3);font-size:13px">Koi expenses nahi</p></div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Partner Summary</div>
+      <div class="table-wrap"><table><thead><tr><th>Partner</th><th>Contributed</th><th>Balance</th></tr></thead><tbody id="d-partner-tbl"><tr class="empty-row"><td colspan="3">Koi contribution nahi</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:14px">Aaj ki Attendance</div>
+      <div id="d-att-today"><p style="color:var(--text3);font-size:13px">Koi staff nahi</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SALES -->
+<div id="page-sales" class="page">
+  <div class="section-header">
+    <div><div class="section-title">Sales / Bikri</div><p style="font-size:12px;color:var(--text3);margin-top:3px">Har sale yahan record karo</p></div>
+    <button class="btn btn-primary" onclick="openModal('modal-sale')">+ New Sale</button>
+  </div>
+  <div class="grid-3">
+    <div class="metric-card green"><div class="metric-label">Total Bikri</div><div class="metric-value" id="s-total" style="color:var(--green)">₹0</div></div>
+    <div class="metric-card"><div class="metric-label">Cash Sales</div><div class="metric-value" id="s-cash">₹0</div></div>
+    <div class="metric-card blue"><div class="metric-label">UPI / Online</div><div class="metric-value" id="s-upi">₹0</div></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Payment</th><th>Action</th></tr></thead>
+      <tbody id="sales-tbl"><tr class="empty-row"><td colspan="6">Koi sale nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- EXPENSES -->
+<div id="page-expenses" class="page">
+  <div class="section-header">
+    <div><div class="section-title">Expenses / Kharcha</div><p style="font-size:12px;color:var(--text3);margin-top:3px">Sab kharche yahan likho</p></div>
+    <button class="btn btn-primary" onclick="openModal('modal-exp')">+ Add Kharcha</button>
+  </div>
+  <div class="grid-3">
+    <div class="metric-card red"><div class="metric-label">Total Kharcha</div><div class="metric-value" id="e-total" style="color:var(--red)">₹0</div></div>
+    <div class="metric-card amber"><div class="metric-label">Raw Material</div><div class="metric-value" id="e-raw">₹0</div></div>
+    <div class="metric-card"><div class="metric-label">Utilities & Other</div><div class="metric-value" id="e-other">₹0</div></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Vendor</th><th>Action</th></tr></thead>
+      <tbody id="exp-tbl"><tr class="empty-row"><td colspan="6">Koi kharcha nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- STAFF -->
+<div id="page-staff" class="page">
+  <div class="section-header">
+    <div><div class="section-title">Staff & Salary</div><p style="font-size:12px;color:var(--text3);margin-top:3px">Employees aur salary manage karo</p></div>
+    <button class="btn btn-primary" onclick="openModal('modal-staff')">+ Add Staff</button>
+  </div>
+  <div class="grid-3">
+    <div class="metric-card blue"><div class="metric-label">Total Staff</div><div class="metric-value" id="st-count">0</div></div>
+    <div class="metric-card red"><div class="metric-label">Monthly Salary</div><div class="metric-value" id="st-total" style="color:var(--red)">₹0</div></div>
+    <div class="metric-card"><div class="metric-label">Annual Salary</div><div class="metric-value" id="st-annual">₹0</div></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Naam</th><th>Role</th><th>Phone</th><th>Monthly Salary</th><th>Join Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="staff-tbl"><tr class="empty-row"><td colspan="7">Koi staff nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="page-attendance" class="page">
+  <div class="section-header">
+    <div><div class="section-title">📅 Staff Attendance</div><p style="font-size:12px;color:var(--text3);margin-top:3px">Har din ki attendance mark karo</p></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn" onclick="attPrevMonth()">← Pichla</button>
+      <span id="att-month-label" style="padding:8px 16px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:700;min-width:150px;text-align:center"></span>
+      <button class="btn" onclick="attNextMonth()">Agla →</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Din chuniye</div>
+    <div id="att-date-strip" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="section-title" id="att-selected-label">Tarikh chuniye</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px;font-weight:500">✓ Present &nbsp;|&nbsp; ½ Half Day &nbsp;|&nbsp; ✗ Absent</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm btn-success" onclick="attMarkAll('P')">✓ Sab Present</button>
+        <button class="btn btn-sm btn-danger" onclick="attMarkAll('A')">✗ Sab Absent</button>
+      </div>
+    </div>
+    <div id="att-staff-list"><p style="color:var(--text3);font-size:13px">Pehle Staff section mein staff add karo</p></div>
+  </div>
+  <div class="card">
+    <div class="section-title" style="margin-bottom:16px">Monthly Summary</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Staff Naam</th><th>Present</th><th>Absent</th><th>Half Day</th><th>Marked Days</th><th>Attendance %</th><th>Adjusted Salary</th></tr></thead>
+      <tbody id="att-summary-tbl"><tr class="empty-row"><td colspan="7">Koi data nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- PARTNER HISAB -->
+<div id="page-partners" class="page">
+  <div class="section-header">
+    <div><div class="section-title">Partner Hisab</div><p style="font-size:12px;color:var(--text3);margin-top:3px">Ravi, Anupama, Manoj, Varsha ka contribution</p></div>
+    <button class="btn btn-primary" onclick="openModal('modal-contrib')">+ Contribution Add Karo</button>
+  </div>
+  <div class="grid-4" id="partner-cards" style="margin-bottom:20px"></div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Partner</th><th>Description</th><th>Category</th><th>Amount</th><th>Type</th><th>Action</th></tr></thead>
+      <tbody id="contrib-tbl"><tr class="empty-row"><td colspan="7">Koi contribution nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- SETTLEMENT -->
+<div id="page-settlement" class="page">
+  <div class="section-title" style="margin-bottom:4px">Settlement</div>
+  <p style="font-size:13px;color:var(--text3);margin-bottom:22px;font-weight:500">Kaun kisko kitna dega — automatically calculate hota hai</p>
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="metric-card"><div class="metric-label">Total Contribution</div><div class="metric-value" id="set-total">₹0</div></div>
+    <div class="metric-card blue"><div class="metric-label">Fair Share (25%)</div><div class="metric-value" id="set-share">₹0</div></div>
+    <div class="metric-card green"><div class="metric-label">Already Settled</div><div class="metric-value" id="set-done" style="color:var(--green)">₹0</div></div>
+    <div class="metric-card red"><div class="metric-label">Pending</div><div class="metric-value" id="set-pending" style="color:var(--red)">₹0</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px">🔴 Kise Kitna Dena Hai</div>
+      <div id="settle-actions"><p style="color:var(--text3);font-size:13px">Contributions add karo pehle</p></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:16px">Partner Balance</div>
+      <div id="settle-balances"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="section-title" style="margin-bottom:16px">✅ Settlement History</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Kisne Diya</th><th>Kise Mila</th><th>Amount</th><th>Note</th></tr></thead>
+      <tbody id="settle-hist-tbl"><tr class="empty-row"><td colspan="5">Koi settlement nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ACCOUNTS -->
+<div id="page-accounts" class="page">
+  <div class="section-title" style="margin-bottom:4px">Accounts / Ledger</div>
+  <p style="font-size:13px;color:var(--text3);margin-bottom:22px;font-weight:500">Poora hisab kitab</p>
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="metric-card green"><div class="metric-label">Total Revenue</div><div class="metric-value" id="acc-rev" style="color:var(--green)">₹0</div></div>
+    <div class="metric-card red"><div class="metric-label">Total Expenses</div><div class="metric-value" id="acc-exp" style="color:var(--red)">₹0</div></div>
+    <div class="metric-card amber"><div class="metric-label">Total Salary</div><div class="metric-value" id="acc-sal" style="color:var(--amber)">₹0</div></div>
+    <div class="metric-card"><div class="metric-label">Net Balance</div><div class="metric-value" id="acc-bal">₹0</div></div>
+  </div>
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">Transaction Ledger</div>
+      <button class="btn btn-sm" onclick="window.print()">🖨️ Print</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Credit</th><th>Debit</th><th>Running Balance</th></tr></thead>
+      <tbody id="acc-tbl"><tr class="empty-row"><td colspan="6">Koi transaction nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div id="page-inventory" class="page">
+  <div class="section-header">
+    <div><div class="section-title">Inventory</div><p style="font-size:12px;color:var(--text3);margin-top:3px">Saman ka stock track karo</p></div>
+    <button class="btn btn-primary" onclick="openModal('modal-inv')">+ Add Item</button>
+  </div>
+  <div class="grid-3">
+    <div class="metric-card blue"><div class="metric-label">Total Items</div><div class="metric-value" id="inv-count">0</div></div>
+    <div class="metric-card amber"><div class="metric-label">Low Stock</div><div class="metric-value" id="inv-low" style="color:var(--amber)">0</div></div>
+    <div class="metric-card red"><div class="metric-label">Out of Stock</div><div class="metric-value" id="inv-out" style="color:var(--red)">0</div></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Min Stock</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="inv-tbl"><tr class="empty-row"><td colspan="7">Koi item nahi</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+  <div class="section-title" style="margin-bottom:6px">⚙️ Sync Settings</div>
+  <p style="font-size:13px;color:var(--text3);margin-bottom:22px;font-weight:500">Sab 4 partners ke phone mein same data — REAL TIME sync</p>
+
+  <div class="card" style="margin-bottom:16px;border:2px solid var(--green-border);background:var(--green-bg)">
+    <div style="font-size:15px;font-weight:800;margin-bottom:8px;color:var(--green)">🔴 LIVE Sync Kaise Kaam Karta Hai</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.9">
+      ✅ <strong>Ek partner sale daale</strong> → 10-15 seconds mein baaki sab ke phone mein dikh jayega<br>
+      ✅ <strong>Auto pull + push</strong> — dono kaam hote hain automatically<br>
+      ✅ <strong>Conflict-safe merge</strong> — dono ka data combine hoga, delete nahi hoga<br>
+      ✅ Neeche JSONBin setup karo ek baar → phir sab phones share karein same URL
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div style="font-size:15px;font-weight:800;margin-bottom:10px">📡 JSONBin Setup (Free)</div>
+    <div class="info-box" style="margin-bottom:16px;line-height:1.9;font-size:13px;color:var(--text2)">
+      <strong>Ek baar setup karo — phir sab phones mein automatically sync hoga</strong><br>
+      Step 1: <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> par jaao → free account banao<br>
+      Step 2: "New Bin" → <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:12px">{}</code> save karo<br>
+      Step 3: Bin ID copy karo (URL mein milega: /b/XXXXXX)<br>
+      Step 4: Account → API Keys → Master Key copy karo<br>
+      Step 5: Neeche paste karo → "Save & Connect"
+    </div>
+    <div class="form-group"><label>Bin ID</label><input type="text" id="cfg-bin" placeholder="64abc123def456..."></div>
+    <div class="form-group"><label>API Key (Master Key)</label><input type="password" id="cfg-key" placeholder="$2a$10$..."></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-primary" onclick="saveConfigBtn()">💾 Save & Connect</button>
+      <button class="btn" onclick="testSync()">🔌 Test Connection</button>
+      <button class="btn btn-danger" onclick="clearConfigBtn()">Reset</button>
+    </div>
+    <div id="cfg-status" style="margin-top:13px;font-size:13px;font-weight:500"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div style="font-size:15px;font-weight:800;margin-bottom:8px">🔄 Auto Sync Speed</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;font-weight:500">Kitni jaldi baaki phones mein update aaye</p>
+    <div class="form-group"><label>Pull interval (doosron ka data fetch karna)</label>
+      <select id="cfg-pull-interval" onchange="saveIntervalSetting()">
+        <option value="10">Har 10 seconds (Fastest 🔥)</option>
+        <option value="15" selected>Har 15 seconds (Recommended ✅)</option>
+        <option value="30">Har 30 seconds</option>
+        <option value="60">Har 1 minute</option>
+        <option value="0">Manual only</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="syncNow(true)">🔄 Abhi Sync Karo</button>
+      <button class="btn" onclick="pushData()">⬆️ Upload (Push)</button>
+      <button class="btn" onclick="pullData()">⬇️ Download (Pull)</button>
+    </div>
+    <div id="sync-status-detail" style="margin-top:13px;font-size:13px;color:var(--text3);font-weight:500">Last sync: Never</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:15px;font-weight:800;margin-bottom:8px">💾 Local Backup</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportJSON()">⬇️ Export JSON</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()">⬆️ Import JSON</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(this)">
+      <button class="btn btn-danger" onclick="clearAllData()">🗑 Sab Data Delete</button>
+    </div>
+  </div>
+</div>
+
+</div></div></div>
+
+<!-- MODALS -->
+<div id="modal-sale" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>🧾 New Sale Record</h3><button class="modal-close" onclick="closeModal('modal-sale')">✕</button></div>
+    <div class="form-group"><label>Date</label><input type="date" id="s-date"></div>
+    <div class="form-group"><label>Description</label><input type="text" id="s-desc" placeholder="e.g. Thali lunch, Party order"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="s-cat"><option>Dine-in</option><option>Takeaway</option><option>Delivery</option><option>Catering</option><option>Other</option></select></div>
+      <div class="form-group"><label>Payment Mode</label><select id="s-pay"><option>Cash</option><option>UPI</option><option>Card</option><option>Online</option></select></div>
+    </div>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="s-amt" placeholder="0" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-sale')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSale()">Save Sale</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-exp" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>💸 Kharcha Add Karo</h3><button class="modal-close" onclick="closeModal('modal-exp')">✕</button></div>
+    <div class="form-group"><label>Date</label><input type="date" id="e-date"></div>
+    <div class="form-group"><label>Description</label><input type="text" id="e-desc" placeholder="e.g. Sabzi, Gas bill"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="e-cat"><option>Raw Material</option><option>Vegetables</option><option>Dairy</option><option>Cooking Oil</option><option>Utilities</option><option>Rent</option><option>Maintenance</option><option>Marketing</option><option>Equipment</option><option>Other</option></select></div>
+      <div class="form-group"><label>Vendor / Kise Diya</label><input type="text" id="e-vendor" placeholder="Vendor naam"></div>
+    </div>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="e-amt" placeholder="0" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-exp')">Cancel</button>
+      <button class="btn btn-primary" onclick="addExpense()">Save Kharcha</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-staff" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>👤 Staff Add Karo</h3><button class="modal-close" onclick="closeModal('modal-staff')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input type="text" id="st-name" placeholder="Naam"></div>
+      <div class="form-group"><label>Role</label><select id="st-role"><option>Chef</option><option>Waiter</option><option>Cashier</option><option>Manager</option><option>Cleaner</option><option>Security</option><option>Delivery Boy</option><option>Helper</option><option>Other</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="tel" id="st-phone" placeholder="Mobile number"></div>
+      <div class="form-group"><label>Join Date</label><input type="date" id="st-join"></div>
+    </div>
+    <div class="form-group"><label>Monthly Salary (₹)</label><input type="number" id="st-sal" placeholder="0" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-staff')">Cancel</button>
+      <button class="btn btn-primary" onclick="addStaff()">Add Staff</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-contrib" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>🤝 Contribution Record Karo</h3><button class="modal-close" onclick="closeModal('modal-contrib')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Partner</label>
+        <select id="c-partner">
+          <option value="0">Ravi Bansal</option><option value="1">Anupama Bansal</option>
+          <option value="2">Manoj Bansal</option><option value="3">Varsha Bansal</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Date</label><input type="date" id="c-date"></div>
+    </div>
+    <div class="form-group"><label>Item / Description</label><input type="text" id="c-desc" placeholder="e.g. Aata 50kg, Sabzi"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="c-cat"><option>Raw Material</option><option>Vegetables</option><option>Dairy</option><option>Cooking Oil</option><option>Spices</option><option>Cleaning</option><option>Equipment</option><option>Utilities</option><option>Cash</option><option>Other</option></select></div>
+      <div class="form-group"><label>Type</label><select id="c-type"><option>Saamaan (Goods)</option><option>Cash</option><option>Online Payment</option></select></div>
+    </div>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="c-amt" placeholder="0" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-contrib')">Cancel</button>
+      <button class="btn btn-primary" onclick="addContrib()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-settle" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>✅ Settlement Confirm</h3><button class="modal-close" onclick="closeModal('modal-settle')">✕</button></div>
+    <div id="settle-confirm-info" class="info-box" style="margin-bottom:16px"></div>
+    <div class="form-group"><label>Note (Optional)</label><input type="text" id="settle-note" placeholder="e.g. Cash diya 27 June ko"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-settle')">Cancel</button>
+      <button class="btn btn-success" onclick="confirmSettle()">✓ Settled Mark Karo</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-inv" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>📦 Inventory Item Add Karo</h3><button class="modal-close" onclick="closeModal('modal-inv')">✕</button></div>
+    <div class="form-group"><label>Item Naam</label><input type="text" id="i-name" placeholder="e.g. Basmati Rice"></div>
+    <div class="form-group"><label>Category</label><select id="i-cat"><option>Grains & Pulses</option><option>Vegetables</option><option>Dairy</option><option>Meat & Poultry</option><option>Spices</option><option>Beverages</option><option>Cooking Oil</option><option>Cleaning</option><option>Other</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantity</label><input type="number" id="i-qty" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Unit</label><select id="i-unit"><option>kg</option><option>litre</option><option>piece</option><option>packet</option><option>box</option><option>dozen</option><option>gram</option></select></div>
+      <div class="form-group"><label>Min Stock Alert</label><input type="number" id="i-min" placeholder="5" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-inv')">Cancel</button>
+      <button class="btn btn-primary" onclick="addInventory()">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon">✓</span> <span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONSTANTS
+// ══════════════════════════════════════════════
+const PARTNERS = [
+  { name:'Ravi Bansal',    short:'RB', color:'#C94B0C', bg:'#FEF0EA' },
+  { name:'Anupama Bansal', short:'AB', color:'#6D28D9', bg:'#EDE9FE' },
+  { name:'Manoj Bansal',   short:'MB', color:'#065F46', bg:'#D1FAE5' },
+  { name:'Varsha Bansal',  short:'VB', color:'#1D4ED8', bg:'#DBEAFE' }
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let DB = { sales:[], expenses:[], staff:[], contributions:[], settlements:[], inventory:[], attendance:{} };
+let attYear = new Date().getFullYear();
+let attMonth = new Date().getMonth();
+let attDate = todayStr();
+let pendingSettle = null;
+let pullTimer = null;
+let isSyncing = false;
+
+// ══════════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════════
+function loadLocal(){
+  try{ const d=localStorage.getItem('brs_db'); if(d) DB=JSON.parse(d); }catch(e){}
+}
+function saveLocal(){
+  try{ localStorage.setItem('brs_db',JSON.stringify(DB)); }catch(e){}
+}
+function getConfig(){
+  try{ return JSON.parse(localStorage.getItem('brs_cfg')||'{}'); }catch(e){ return {}; }
+}
+function persistConfig(cfg){
+  localStorage.setItem('brs_cfg',JSON.stringify(cfg));
+}
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function fmt(n){ return '₹'+Math.round(Math.abs(n||0)).toLocaleString('en-IN'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){
+  if(!d) return '—';
+  try{ const [y,m,day]=d.split('-'); const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return day+' '+mo[+m-1]+' '+y; }
+  catch(e){ return d; }
+}
+function genId(){ return Date.now()+'-'+Math.floor(Math.random()*99999); }
+function avatar(initials,color,bg,sizeClass){ return `<div class="avatar ${sizeClass}" style="background:${bg};color:${color}">${initials}</div>`; }
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+function showToast(msg,isErr){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').textContent=isErr?'✕':'✓';
+  t.style.background=isErr?'#B91C1C':'#18160F';
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  const d=document.querySelector('#'+id+' input[type=date]');
+  if(d&&!d.value) d.value=todayStr();
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+const PAGE_RENDERERS = {
+  dashboard:renderDashboard, sales:renderSales, expenses:renderExpenses,
+  staff:renderStaff, attendance:renderAttPage, partners:renderPartners,
+  settlement:renderSettlement, accounts:renderAccounts, inventory:renderInventory,
+  settings:renderSettings
+};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('page-title').textContent=el.textContent.trim();
+  PAGE_RENDERERS[id]?.();
+}
+
+// ══════════════════════════════════════════════
+//  DELETE HANDLERS
+// ══════════════════════════════════════════════
+function delSale(id){ if(!confirm('Delete?')) return; DB.sales=DB.sales.filter(x=>x.id!==id); saveLocal(); afterChange(); renderSales(); showToast('Sale delete ho gayi'); }
+function delExp(id){ if(!confirm('Delete?')) return; DB.expenses=DB.expenses.filter(x=>x.id!==id); saveLocal(); afterChange(); renderExpenses(); showToast('Kharcha delete ho gaya'); }
+function delStaff(id){ const s=DB.staff.find(x=>x.id===id); if(!confirm((s?s.name:'Staff')+' ko remove karo?')) return; DB.staff=DB.staff.filter(x=>x.id!==id); saveLocal(); afterChange(); renderStaff(); showToast('Staff remove ho gaya'); }
+function delContrib(id){ if(!confirm('Delete?')) return; DB.contributions=DB.contributions.filter(x=>x.id!==id); saveLocal(); afterChange(); renderPartners(); renderSettlement(); showToast('Contribution delete ho gaya'); }
+function delInv(id){ if(!confirm('Delete?')) return; DB.inventory=DB.inventory.filter(x=>x.id!==id); saveLocal(); afterChange(); renderInventory(); showToast('Item delete ho gaya'); }
+function markAtt(sid,date,status){ if(!DB.attendance[date]) DB.attendance[date]={}; DB.attendance[date][sid]=status; saveLocal(); afterChange(); renderAttStaffList(); renderAttSummary(); showToast('Attendance save!'); }
+
+function afterChange(){
+  renderDashboard();
+  // Push to server immediately after any change
+  pushData(true);
+}
+
+// ══════════════════════════════════════════════
+//  SALES
+// ══════════════════════════════════════════════
+function addSale(){
+  const date=document.getElementById('s-date').value;
+  const desc=document.getElementById('s-desc').value.trim();
+  const cat=document.getElementById('s-cat').value;
+  const pay=document.getElementById('s-pay').value;
+  const amt=parseFloat(document.getElementById('s-amt').value)||0;
+  if(!desc||!amt){ alert('Description aur amount bharna zaroori hai'); return; }
+  DB.sales.push({id:genId(),date,desc,cat,pay,amt});
+  saveLocal(); afterChange(); renderSales(); closeModal('modal-sale');
+  document.getElementById('s-desc').value='';
+  document.getElementById('s-amt').value='';
+  showToast('Sale record ho gayi! ₹'+amt.toLocaleString('en-IN'));
+}
+function renderSales(){
+  const total=DB.sales.reduce((a,s)=>a+s.amt,0);
+  const cash=DB.sales.filter(s=>s.pay==='Cash').reduce((a,s)=>a+s.amt,0);
+  document.getElementById('s-total').textContent=fmt(total);
+  document.getElementById('s-cash').textContent=fmt(cash);
+  document.getElementById('s-upi').textContent=fmt(total-cash);
+  const tb=document.getElementById('sales-tbl');
+  if(!DB.sales.length){ tb.innerHTML='<tr class="empty-row"><td colspan="6">Koi sale nahi</td></tr>'; return; }
+  tb.innerHTML=DB.sales.slice().reverse().map(s=>`
+    <tr>
+      <td style="white-space:nowrap">${fmtDate(s.date)}</td>
+      <td><strong>${s.desc}</strong></td>
+      <td><span class="badge badge-blue">${s.cat}</span></td>
+      <td style="font-weight:700;color:var(--green);font-family:var(--mono)">${fmt(s.amt)}</td>
+      <td><span class="badge badge-gray">${s.pay}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="delSale('${s.id}')">Delete</button></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  EXPENSES
+// ══════════════════════════════════════════════
+function addExpense(){
+  const date=document.getElementById('e-date').value;
+  const desc=document.getElementById('e-desc').value.trim();
+  const cat=document.getElementById('e-cat').value;
+  const vendor=document.getElementById('e-vendor').value.trim();
+  const amt=parseFloat(document.getElementById('e-amt').value)||0;
+  if(!desc||!amt){ alert('Description aur amount bharna zaroori hai'); return; }
+  DB.expenses.push({id:genId(),date,desc,cat,vendor,amt});
+  saveLocal(); afterChange(); renderExpenses(); closeModal('modal-exp');
+  document.getElementById('e-desc').value='';
+  document.getElementById('e-vendor').value='';
+  document.getElementById('e-amt').value='';
+  showToast('Kharcha save ho gaya!');
+}
+function renderExpenses(){
+  const rawCats=['Raw Material','Vegetables','Dairy','Cooking Oil','Spices'];
+  const total=DB.expenses.reduce((a,e)=>a+e.amt,0);
+  const raw=DB.expenses.filter(e=>rawCats.includes(e.cat)).reduce((a,e)=>a+e.amt,0);
+  document.getElementById('e-total').textContent=fmt(total);
+  document.getElementById('e-raw').textContent=fmt(raw);
+  document.getElementById('e-other').textContent=fmt(total-raw);
+  const tb=document.getElementById('exp-tbl');
+  if(!DB.expenses.length){ tb.innerHTML='<tr class="empty-row"><td colspan="6">Koi kharcha nahi</td></tr>'; return; }
+  tb.innerHTML=DB.expenses.slice().reverse().map(e=>`
+    <tr>
+      <td style="white-space:nowrap">${fmtDate(e.date)}</td>
+      <td><strong>${e.desc}</strong></td>
+      <td><span class="badge badge-amber">${e.cat}</span></td>
+      <td style="font-weight:700;color:var(--red);font-family:var(--mono)">${fmt(e.amt)}</td>
+      <td>${e.vendor||'—'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="delExp('${e.id}')">Delete</button></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  STAFF
+// ══════════════════════════════════════════════
+function addStaff(){
+  const name=document.getElementById('st-name').value.trim();
+  const role=document.getElementById('st-role').value;
+  const phone=document.getElementById('st-phone').value.trim();
+  const join=document.getElementById('st-join').value;
+  const sal=parseFloat(document.getElementById('st-sal').value)||0;
+  if(!name||!sal){ alert('Naam aur salary bharna zaroori hai'); return; }
+  DB.staff.push({id:genId(),name,role,phone,join,sal,status:'Active'});
+  saveLocal(); afterChange(); renderStaff(); closeModal('modal-staff');
+  document.getElementById('st-name').value='';
+  document.getElementById('st-phone').value='';
+  document.getElementById('st-sal').value='';
+  showToast(name+' add ho gaya!');
+}
+function renderStaff(){
+  const total=DB.staff.reduce((a,s)=>a+s.sal,0);
+  document.getElementById('st-count').textContent=DB.staff.length;
+  document.getElementById('st-total').textContent=fmt(total);
+  document.getElementById('st-annual').textContent=fmt(total*12);
+  const tb=document.getElementById('staff-tbl');
+  if(!DB.staff.length){ tb.innerHTML='<tr class="empty-row"><td colspan="7">Koi staff nahi</td></tr>'; return; }
+  tb.innerHTML=DB.staff.map(s=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px">${avatar(initials(s.name),'#C94B0C','#FEF0EA','avatar-md')}<strong>${s.name}</strong></div></td>
+      <td><span class="badge badge-blue">${s.role}</span></td>
+      <td style="font-family:var(--mono);font-size:12px">${s.phone||'—'}</td>
+      <td style="font-weight:700;font-family:var(--mono)">${fmt(s.sal)}</td>
+      <td>${fmtDate(s.join)}</td>
+      <td><span class="badge badge-green">${s.status}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="delStaff('${s.id}')">Delete</button></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  ATTENDANCE
+// ══════════════════════════════════════════════
+function getAtt(date,staffId){ return (DB.attendance[date]||{})[staffId]||''; }
+function attPrevMonth(){ attMonth--; if(attMonth<0){attMonth=11;attYear--;} renderAttPage(); }
+function attNextMonth(){ attMonth++; if(attMonth>11){attMonth=0;attYear++;} renderAttPage(); }
+function attMarkAll(status){
+  if(!DB.attendance[attDate]) DB.attendance[attDate]={};
+  DB.staff.forEach(s=>{DB.attendance[attDate][s.id]=status;});
+  saveLocal(); afterChange(); renderAttStaffList(); renderAttSummary();
+  showToast(status==='P'?'Sab Present!':'Sab Absent!');
+}
+function renderAttPage(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('att-month-label').textContent=months[attMonth]+' '+attYear;
+  const days=new Date(attYear,attMonth+1,0).getDate();
+  const strip=[];
+  for(let d=1;d<=days;d++){
+    const ds=attYear+'-'+String(attMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const sel=ds===attDate, tod=ds===todayStr();
+    const dow=['Su','Mo','Tu','We','Th','Fr','Sa'][new Date(ds).getDay()];
+    const sun=new Date(ds).getDay()===0;
+    strip.push(`<button onclick="selectAttDate('${ds}')" style="padding:8px 10px;border-radius:9px;border:2px solid ${sel?'var(--accent)':'var(--border)'};background:${sel?'var(--accent)':'var(--surface)'};color:${sel?'#fff':sun?'var(--red)':'var(--text)'};cursor:pointer;font-family:var(--font);text-align:center;min-width:46px;font-size:12px;font-weight:600;transition:all .13s">
+      <div style="font-size:9px;opacity:.8;font-weight:700">${dow}</div>
+      <div style="font-size:15px;font-weight:800">${d}</div>
+      ${tod&&!sel?'<div style="width:4px;height:4px;border-radius:50%;background:var(--accent);margin:2px auto 0"></div>':'<div style="height:6px"></div>'}
+    </button>`);
+  }
+  document.getElementById('att-date-strip').innerHTML=strip.join('');
+  renderAttStaffList(); renderAttSummary();
+}
+function selectAttDate(d){ attDate=d; renderAttPage(); }
+function renderAttStaffList(){
+  const dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const d=new Date(attDate);
+  document.getElementById('att-selected-label').textContent=dayNames[d.getDay()]+', '+fmtDate(attDate);
+  const el=document.getElementById('att-staff-list');
+  if(!DB.staff.length){ el.innerHTML='<p style="color:var(--text3);font-size:13px">Pehle Staff section mein staff add karo</p>'; return; }
+  el.innerHTML=DB.staff.map(s=>{
+    const st=getAtt(attDate,s.id);
+    return `<div class="att-staff-row">
+      <div style="display:flex;align-items:center;gap:12px">
+        ${avatar(initials(s.name),'#C94B0C','#FEF0EA','avatar-lg')}
+        <div><div style="font-weight:700">${s.name}</div><div style="font-size:11px;color:var(--text3);font-weight:500">${s.role} · ${fmt(s.sal)}/mo</div></div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="att-btn ${st==='P'?'present':''}" onclick="markAtt('${s.id}','${attDate}','P')">Present</button>
+        <button class="att-btn ${st==='H'?'half':''}" onclick="markAtt('${s.id}','${attDate}','H')">Half</button>
+        <button class="att-btn ${st==='A'?'absent':''}" onclick="markAtt('${s.id}','${attDate}','A')">Absent</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderAttSummary(){
+  const daysInMonth=new Date(attYear,attMonth+1,0).getDate();
+  const tb=document.getElementById('att-summary-tbl');
+  if(!DB.staff.length){ tb.innerHTML='<tr class="empty-row"><td colspan="7">Koi staff nahi</td></tr>'; return; }
+  tb.innerHTML=DB.staff.map(s=>{
+    let P=0,A=0,H=0;
+    for(let d=1;d<=daysInMonth;d++){
+      const ds=attYear+'-'+String(attMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const v=getAtt(ds,s.id);
+      if(v==='P') P++; else if(v==='A') A++; else if(v==='H') H++;
+    }
+    const markedDays=P+A+H;
+    const pct=markedDays>0?Math.round((P+H*0.5)/markedDays*100):0;
+    const worked=P+H*0.5;
+    const adjSal=markedDays>0?Math.round(s.sal/daysInMonth*worked):s.sal;
+    const pc=pct>=90?'var(--green)':pct>=70?'var(--amber)':'var(--red)';
+    return `<tr>
+      <td><strong>${s.name}</strong><br><span style="font-size:11px;color:var(--text3)">${s.role}</span></td>
+      <td><span class="badge badge-green">${P}</span></td>
+      <td><span class="badge badge-red">${A}</span></td>
+      <td><span class="badge badge-amber">${H}</span></td>
+      <td>${markedDays}/${daysInMonth}</td>
+      <td style="font-weight:800;color:${pc}">${pct}%</td>
+      <td><strong style="font-family:var(--mono)">${fmt(adjSal)}</strong><br><span style="font-size:11px;color:var(--text3)">of ${fmt(s.sal)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CONTRIBUTIONS
+// ══════════════════════════════════════════════
+function addContrib(){
+  const pi=parseInt(document.getElementById('c-partner').value);
+  const date=document.getElementById('c-date').value;
+  const desc=document.getElementById('c-desc').value.trim();
+  const cat=document.getElementById('c-cat').value;
+  const type=document.getElementById('c-type').value;
+  const amt=parseFloat(document.getElementById('c-amt').value)||0;
+  if(!desc||!amt){ alert('Description aur amount bharna zaroori hai'); return; }
+  DB.contributions.push({id:genId(),pi,date,desc,cat,type,amt});
+  saveLocal(); afterChange(); renderPartners(); renderSettlement(); closeModal('modal-contrib');
+  document.getElementById('c-desc').value='';
+  document.getElementById('c-amt').value='';
+  showToast(PARTNERS[pi].name+' ka contribution save ho gaya!');
+}
+function renderPartners(){
+  const totals=PARTNERS.map((_,i)=>DB.contributions.filter(c=>c.pi===i).reduce((a,c)=>a+c.amt,0));
+  const grand=totals.reduce((a,b)=>a+b,0);
+  document.getElementById('partner-cards').innerHTML=PARTNERS.map((p,i)=>`
+    <div class="card" style="border-top:3px solid ${p.color}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        ${avatar(p.short,p.color,p.bg,'avatar-md')}
+        <div><div style="font-weight:800;font-size:13px">${p.name}</div><div style="font-size:11px;color:var(--text3)">${DB.contributions.filter(c=>c.pi===i).length} contributions</div></div>
+      </div>
+      <div style="font-size:23px;font-weight:800;color:${p.color};font-family:var(--mono)">${fmt(totals[i])}</div>
+      <div style="height:5px;background:var(--surface2);border-radius:3px;margin-top:10px;overflow:hidden">
+        <div style="width:${grand?Math.round(totals[i]/grand*100):0}%;height:100%;background:${p.color};border-radius:3px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:5px;font-weight:600">${grand?Math.round(totals[i]/grand*100):0}% of total</div>
+    </div>`).join('');
+  const tb=document.getElementById('contrib-tbl');
+  if(!DB.contributions.length){ tb.innerHTML='<tr class="empty-row"><td colspan="7">Koi contribution nahi</td></tr>'; return; }
+  tb.innerHTML=DB.contributions.slice().reverse().map(c=>{
+    const p=PARTNERS[c.pi];
+    return `<tr>
+      <td style="white-space:nowrap">${fmtDate(c.date)}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">${avatar(p.short,p.color,p.bg,'avatar-sm')}<span style="font-weight:700">${p.name}</span></div></td>
+      <td><strong>${c.desc}</strong></td>
+      <td><span class="badge badge-amber">${c.cat}</span></td>
+      <td style="font-weight:700;font-family:var(--mono)">${fmt(c.amt)}</td>
+      <td><span class="badge badge-gray">${c.type}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="delContrib('${c.id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  SETTLEMENT
+// ══════════════════════════════════════════════
+function getBalances(){
+  const totals=PARTNERS.map((_,i)=>DB.contributions.filter(c=>c.pi===i).reduce((a,c)=>a+c.amt,0));
+  const grand=totals.reduce((a,b)=>a+b,0);
+  const fair=grand/4;
+  const balances=totals.map(t=>t-fair);
+  return {totals,grand,fair,balances};
+}
+function calcActions(balances){
+  const debtors=PARTNERS.map((p,i)=>({i,name:p.name,bal:balances[i]})).filter(x=>x.bal<-0.5).map(x=>({...x}));
+  const creditors=PARTNERS.map((p,i)=>({i,name:p.name,bal:balances[i]})).filter(x=>x.bal>0.5).map(x=>({...x}));
+  const actions=[];
+  let di=0,ci=0;
+  while(di<debtors.length&&ci<creditors.length){
+    const amt=Math.min(-debtors[di].bal,creditors[ci].bal);
+    if(amt>0.5) actions.push({fromI:debtors[di].i,from:debtors[di].name,toI:creditors[ci].i,to:creditors[ci].name,amt});
+    debtors[di].bal+=amt; creditors[ci].bal-=amt;
+    if(Math.abs(debtors[di].bal)<0.5) di++;
+    if(Math.abs(creditors[ci].bal)<0.5) ci++;
+  }
+  return actions;
+}
+let _settleActions=[];
+function renderSettlement(){
+  const {totals,grand,fair,balances}=getBalances();
+  const settled=DB.settlements.reduce((a,s)=>a+s.amt,0);
+  _settleActions=calcActions(balances);
+  const pending=_settleActions.reduce((a,x)=>a+x.amt,0);
+  document.getElementById('set-total').textContent=fmt(grand);
+  document.getElementById('set-share').textContent=fmt(fair);
+  document.getElementById('set-done').textContent=fmt(settled);
+  document.getElementById('set-pending').textContent=fmt(pending);
+  const sa=document.getElementById('settle-actions');
+  if(!_settleActions.length){
+    sa.innerHTML='<div style="text-align:center;padding:28px;color:var(--green)"><div style="font-size:32px">✅</div><div style="font-weight:700;margin-top:8px;font-size:15px">Sab barabar hai!</div></div>';
+  } else {
+    sa.innerHTML=_settleActions.map((a,idx)=>`
+      <div class="settle-row">
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap">
+          ${avatar(PARTNERS[a.fromI].short,PARTNERS[a.fromI].color,PARTNERS[a.fromI].bg,'avatar-sm')}
+          <strong>${a.from}</strong>
+          <span style="color:var(--text3)">→ dega →</span>
+          ${avatar(PARTNERS[a.toI].short,PARTNERS[a.toI].color,PARTNERS[a.toI].bg,'avatar-sm')}
+          <strong>${a.to}</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <strong style="font-size:17px;color:var(--accent);font-family:var(--mono)">${fmt(a.amt)}</strong>
+          <button class="btn btn-sm btn-success" onclick="openSettleModal(${idx})">Settled</button>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('settle-balances').innerHTML=PARTNERS.map((p,i)=>{
+    const b=balances[i];
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px">${avatar(p.short,p.color,p.bg,'avatar-sm')}<span style="font-weight:700">${p.name}</span></div>
+      <div style="text-align:right">
+        <div style="font-weight:800;color:${b>=0?'var(--green)':'var(--red)'};font-family:var(--mono)">${b>=0?'+':''}${fmt(b)}</div>
+        <div style="font-size:11px;color:var(--text3)">${b>=0?'Milega':'Dena padega'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const th=document.getElementById('settle-hist-tbl');
+  if(!DB.settlements.length){ th.innerHTML='<tr class="empty-row"><td colspan="5">Koi settlement nahi</td></tr>'; return; }
+  th.innerHTML=DB.settlements.slice().reverse().map(s=>`
+    <tr>
+      <td>${fmtDate(s.date)}</td>
+      <td><strong>${s.from}</strong></td>
+      <td><strong>${s.to}</strong></td>
+      <td style="font-weight:700;color:var(--green);font-family:var(--mono)">${fmt(s.amt)}</td>
+      <td style="color:var(--text3)">${s.note||'—'}</td>
+    </tr>`).join('');
+}
+function openSettleModal(idx){
+  pendingSettle=_settleActions[idx];
+  document.getElementById('settle-confirm-info').innerHTML=`
+    <div style="font-size:14px;margin-bottom:8px;font-weight:600"><strong>${pendingSettle.from}</strong> <span style="color:var(--accent)">→</span> <strong>${pendingSettle.to}</strong> ko dega</div>
+    <div style="font-size:26px;font-weight:800;color:var(--green);font-family:var(--mono)">${fmt(pendingSettle.amt)}</div>`;
+  document.getElementById('settle-note').value='';
+  openModal('modal-settle');
+}
+function confirmSettle(){
+  if(!pendingSettle) return;
+  const note=document.getElementById('settle-note').value.trim();
+  DB.settlements.push({id:genId(),date:todayStr(),from:pendingSettle.from,to:pendingSettle.to,amt:pendingSettle.amt,note});
+  saveLocal(); afterChange(); renderSettlement(); closeModal('modal-settle');
+  showToast(pendingSettle.from+' → '+pendingSettle.to+' settled!');
+  pendingSettle=null;
+}
+
+// ══════════════════════════════════════════════
+//  ACCOUNTS
+// ══════════════════════════════════════════════
+function renderAccounts(){
+  const tS=DB.sales.reduce((a,s)=>a+s.amt,0);
+  const tE=DB.expenses.reduce((a,e)=>a+e.amt,0);
+  const tSal=DB.staff.reduce((a,s)=>a+s.sal,0);
+  const bal=tS-tE-tSal;
+  document.getElementById('acc-rev').textContent=fmt(tS);
+  document.getElementById('acc-exp').textContent=fmt(tE);
+  document.getElementById('acc-sal').textContent=fmt(tSal);
+  document.getElementById('acc-bal').textContent=fmt(bal);
+  document.getElementById('acc-bal').style.color=bal>=0?'var(--green)':'var(--red)';
+  const rows=[
+    ...DB.sales.map(s=>({date:s.date,desc:s.desc,type:'Sale',credit:s.amt,debit:0})),
+    ...DB.expenses.map(e=>({date:e.date,desc:e.desc,type:'Kharcha',credit:0,debit:e.amt})),
+    ...DB.staff.map(s=>({date:s.join||todayStr(),desc:'Salary — '+s.name,type:'Salary',credit:0,debit:s.sal})),
+  ].sort((a,b)=>a.date.localeCompare(b.date));
+  const tb=document.getElementById('acc-tbl');
+  if(!rows.length){ tb.innerHTML='<tr class="empty-row"><td colspan="6">Koi transaction nahi</td></tr>'; return; }
+  let run=0;
+  tb.innerHTML=rows.map(r=>{
+    run+=r.credit-r.debit;
+    const bc=r.type==='Sale'?'badge-green':r.type==='Salary'?'badge-amber':'badge-red';
+    return `<tr>
+      <td style="white-space:nowrap">${fmtDate(r.date)}</td>
+      <td>${r.desc}</td>
+      <td><span class="badge ${bc}">${r.type}</span></td>
+      <td style="color:var(--green);font-weight:700;font-family:var(--mono)">${r.credit?fmt(r.credit):'—'}</td>
+      <td style="color:var(--red);font-weight:700;font-family:var(--mono)">${r.debit?fmt(r.debit):'—'}</td>
+      <td style="font-weight:800;color:${run>=0?'var(--green)':'var(--red)'};font-family:var(--mono)">${fmt(run)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  INVENTORY
+// ══════════════════════════════════════════════
+function addInventory(){
+  const name=document.getElementById('i-name').value.trim();
+  const cat=document.getElementById('i-cat').value;
+  const qty=parseFloat(document.getElementById('i-qty').value)||0;
+  const unit=document.getElementById('i-unit').value;
+  const min=parseFloat(document.getElementById('i-min').value)||5;
+  if(!name){ alert('Item naam bharna zaroori hai'); return; }
+  DB.inventory.push({id:genId(),name,cat,qty,unit,min});
+  saveLocal(); renderInventory(); closeModal('modal-inv');
+  document.getElementById('i-name').value='';
+  document.getElementById('i-qty').value='';
+  document.getElementById('i-min').value='';
+  showToast(name+' add ho gaya!');
+}
+function renderInventory(){
+  const low=DB.inventory.filter(i=>i.qty>0&&i.qty<=i.min).length;
+  const out=DB.inventory.filter(i=>i.qty<=0).length;
+  document.getElementById('inv-count').textContent=DB.inventory.length;
+  document.getElementById('inv-low').textContent=low;
+  document.getElementById('inv-out').textContent=out;
+  const tb=document.getElementById('inv-tbl');
+  if(!DB.inventory.length){ tb.innerHTML='<tr class="empty-row"><td colspan="7">Koi item nahi</td></tr>'; return; }
+  tb.innerHTML=DB.inventory.map(i=>{
+    const s=i.qty<=0?['badge-red','Out of Stock']:i.qty<=i.min?['badge-amber','Low Stock']:['badge-green','In Stock'];
+    return `<tr>
+      <td><strong>${i.name}</strong></td><td>${i.cat}</td>
+      <td style="font-weight:700;font-family:var(--mono)">${i.qty}</td>
+      <td>${i.unit}</td>
+      <td style="color:var(--text3);font-family:var(--mono)">${i.min}</td>
+      <td><span class="badge ${s[0]}">${s[1]}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="delInv('${i.id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard(){
+  const tS=DB.sales.reduce((a,s)=>a+s.amt,0);
+  const tE=DB.expenses.reduce((a,e)=>a+e.amt,0);
+  const tSal=DB.staff.reduce((a,s)=>a+s.sal,0);
+  const profit=tS-tE-tSal;
+  document.getElementById('d-sales').textContent=fmt(tS);
+  document.getElementById('d-sales-sub').textContent=DB.sales.length+' transactions';
+  document.getElementById('d-exp').textContent=fmt(tE+tSal);
+  document.getElementById('d-staff').textContent=DB.staff.length;
+  document.getElementById('d-salary').textContent='Monthly: '+fmt(tSal);
+  document.getElementById('d-profit').textContent=fmt(profit);
+  document.getElementById('d-profit').style.color=profit>=0?'var(--green)':'var(--red)';
+  document.getElementById('d-profit-sub').textContent=profit>=0?'✓ Fayda ho raha hai':'✗ Nuksan ho raha hai';
+  const ds=document.getElementById('d-sales-tbl');
+  if(!DB.sales.length){ ds.innerHTML='<tr class="empty-row"><td colspan="3">Koi sales nahi</td></tr>'; }
+  else { ds.innerHTML=DB.sales.slice(-5).reverse().map(s=>`<tr><td>${s.desc}</td><td style="font-weight:700;color:var(--green);font-family:var(--mono)">${fmt(s.amt)}</td><td style="white-space:nowrap">${fmtDate(s.date)}</td></tr>`).join(''); }
+  const eb=document.getElementById('d-exp-breakdown');
+  if(!DB.expenses.length){ eb.innerHTML='<p style="color:var(--text3);font-size:13px">Koi expenses nahi</p>'; }
+  else {
+    const cats={};
+    DB.expenses.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+e.amt;});
+    const max=Math.max(...Object.values(cats));
+    eb.innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`
+      <div class="exp-bar-wrap">
+        <div class="exp-bar-label"><span style="color:var(--text2);font-weight:600">${k}</span><span style="font-weight:700;font-family:var(--mono)">${fmt(v)}</span></div>
+        <div class="exp-bar"><div class="exp-bar-fill" style="width:${Math.round(v/max*100)}%"></div></div>
+      </div>`).join('');
+  }
+  const {totals,balances}=getBalances();
+  const dp=document.getElementById('d-partner-tbl');
+  if(!DB.contributions.length){ dp.innerHTML='<tr class="empty-row"><td colspan="3">Koi contribution nahi</td></tr>'; }
+  else { dp.innerHTML=PARTNERS.map((p,i)=>{const b=balances[i];return `<tr><td><div style="display:flex;align-items:center;gap:8px">${avatar(p.short,p.color,p.bg,'avatar-sm')}${p.name}</div></td><td style="font-weight:700;font-family:var(--mono)">${fmt(totals[i])}</td><td style="font-weight:800;color:${b>=0?'var(--green)':'var(--red)'};font-family:var(--mono)">${b>=0?'+':''}${fmt(b)}</td></tr>`;}).join(''); }
+  const at=document.getElementById('d-att-today');
+  if(!DB.staff.length){ at.innerHTML='<p style="color:var(--text3);font-size:13px">Koi staff nahi</p>'; }
+  else {
+    const t=todayStr();
+    at.innerHTML=DB.staff.map(s=>{
+      const v=getAtt(t,s.id);
+      const bc=v==='P'?'badge-green':v==='A'?'badge-red':v==='H'?'badge-amber':'badge-gray';
+      const lb=v==='P'?'Present':v==='A'?'Absent':v==='H'?'Half Day':'Not Marked';
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-weight:700">${s.name}</span><span class="badge ${bc}">${lb}</span></div>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  SETTINGS RENDER
+// ══════════════════════════════════════════════
+function renderSettings(){
+  const cfg=getConfig();
+  if(cfg.bin) document.getElementById('cfg-bin').value=cfg.bin;
+  if(cfg.key) document.getElementById('cfg-key').value=cfg.key;
+  if(cfg.pullInterval!==undefined) document.getElementById('cfg-pull-interval').value=cfg.pullInterval;
+}
+
+function saveConfigBtn(){
+  const bin=document.getElementById('cfg-bin').value.trim();
+  const key=document.getElementById('cfg-key').value.trim();
+  if(!bin||!key){ alert('Bin ID aur API Key dono bharo'); return; }
+  const cfg=getConfig(); cfg.bin=bin; cfg.key=key;
+  persistConfig(cfg);
+  document.getElementById('cfg-status').innerHTML='<span style="color:var(--green)">✓ Saved! Ab "Test Connection" dabao.</span>';
+  startAutoSync();
+  showToast('Config saved!');
+}
+
+function saveIntervalSetting(){
+  const val=parseInt(document.getElementById('cfg-pull-interval').value);
+  const cfg=getConfig(); cfg.pullInterval=val;
+  persistConfig(cfg);
+  startAutoSync();
+  showToast('Interval save ho gaya');
+}
+
+// ══════════════════════════════════════════════
+//  ★ REAL-TIME SYNC ENGINE ★
+//  Strategy:
+//    pushData()  → har change ke baad turant (2s delay ke saath)
+//    pullData()  → har N seconds mein (default 15s)
+//    syncNow()   → manual button → pull + push both
+// ══════════════════════════════════════════════
+
+async function apiCall(method){
+  const cfg=getConfig();
+  if(!cfg.bin||!cfg.key) throw new Error('Config nahi — Settings mein jaao');
+  const url='https://api.jsonbin.io/v3/b/'+cfg.bin;
+  const opts={method,headers:{'Content-Type':'application/json','X-Master-Key':cfg.key,'X-Bin-Versioning':'false'}};
+  if(method==='PUT') opts.body=JSON.stringify(DB);
+  const res=await fetch(url,opts);
+  if(!res.ok) throw new Error('API error: '+res.status);
+  return res.json();
+}
+
+// Merge remote data into local DB (additive — never deletes)
+function mergeRemote(srv){
+  let changed=false;
+  ['sales','expenses','staff','contributions','settlements','inventory'].forEach(k=>{
+    const remote=(srv[k]||[]).filter(r=>r.id&&!DB[k].find(l=>l.id===r.id));
+    if(remote.length){ DB[k]=[...DB[k],...remote]; changed=true; }
+  });
+  const satt=srv.attendance||{};
+  Object.keys(satt).forEach(date=>{
+    if(!DB.attendance[date]) DB.attendance[date]={};
+    Object.keys(satt[date]).forEach(sid=>{
+      if(!DB.attendance[date][sid]){ DB.attendance[date][sid]=satt[date][sid]; changed=true; }
+    });
+  });
+  return changed;
+}
+
+// Push local → server (silent, no toast unless showFeedback=true)
+let _pushDebounce=null;
+async function pushData(silent=false){
+  const cfg=getConfig();
+  if(!cfg.bin||!cfg.key) return;
+  clearTimeout(_pushDebounce);
+  _pushDebounce=setTimeout(async()=>{
+    setSyncStatus('syncing','⬆️ Saving...');
+    try{
+      await apiCall('PUT');
+      const ts=new Date().toLocaleTimeString('en-IN');
+      setSyncStatus('ok','✅ Synced — '+ts);
+      document.getElementById('sync-status-detail').textContent='Last push: '+ts;
+      if(!silent) showToast('Upload ho gaya!');
+    }catch(e){
+      setSyncStatus('error','❌ '+e.message);
+    }
+  },2000);
+}
+
+// Pull server → local (runs automatically every N seconds)
+async function pullData(showFeedback=false){
+  const cfg=getConfig();
+  if(!cfg.bin||!cfg.key) return;
+  if(isSyncing) return;
+  isSyncing=true;
+  if(showFeedback) setSyncStatus('syncing','⬇️ Checking for updates...');
+  try{
+    const res=await apiCall('GET');
+    if(res.record&&typeof res.record==='object'){
+      const changed=mergeRemote(res.record);
+      if(changed){
+        saveLocal();
+        renderDashboard();
+        const ts=new Date().toLocaleTimeString('en-IN');
+        setSyncStatus('ok','🆕 New data mila — '+ts);
+        document.getElementById('sync-status-detail').textContent='Last pull: '+ts;
+        if(showFeedback) showToast('Nayi updates aa gayi!');
+        // Push merged data back
+        await apiCall('PUT');
+      } else {
+        if(showFeedback){
+          const ts=new Date().toLocaleTimeString('en-IN');
+          setSyncStatus('ok','✅ Up to date — '+ts);
+        }
+      }
+    }
+  }catch(e){
+    setSyncStatus('error','❌ '+e.message);
+    if(showFeedback) showToast('Pull failed: '+e.message,true);
+  }
+  isSyncing=false;
+}
+
+// Manual sync = pull + push
+async function syncNow(showFeedback=false){
+  await pullData(showFeedback);
+  await pushData(false);
+  if(showFeedback) showToast('Sync complete!');
+}
+
+async function testSync(){
+  document.getElementById('cfg-status').textContent='Testing...';
+  try{
+    await apiCall('GET');
+    document.getElementById('cfg-status').innerHTML='<span style="color:var(--green)">✅ Connection OK! Sab phones mein data share hoga.</span>';
+    showToast('Connection OK!');
+  }catch(e){
+    document.getElementById('cfg-status').innerHTML='<span style="color:var(--red)">❌ '+e.message+'</span>';
+    showToast('Failed: '+e.message,true);
+  }
+}
+
+function setSyncStatus(type,msg){
+  const cfg=getConfig();
+  if(!cfg.bin) return;
+  document.getElementById('dash-sync-bar').style.display='flex';
+  const dot=document.getElementById('dash-dot');
+  const txt=document.getElementById('dash-sync-msg');
+  dot.className='sync-dot'+(type==='error'?' error':type==='syncing'?' syncing':' live');
+  txt.textContent=msg;
+  txt.style.color=type==='error'?'var(--red)':type==='syncing'?'var(--amber)':'var(--blue)';
+  // Live badge in topbar
+  const ls=document.getElementById('live-status');
+  if(type==='ok'){
+    ls.innerHTML='<span class="live-badge"><span class="live-dot"></span> LIVE</span>';
+  } else if(type==='error'){
+    ls.innerHTML='<span style="font-size:12px;color:var(--red);font-weight:700">❌ Sync Error</span>';
+  } else {
+    ls.innerHTML='<span style="font-size:12px;color:var(--amber);font-weight:700">🔄 Syncing...</span>';
+  }
+  document.getElementById('sb-sync-status').textContent=type==='ok'?'📡 Live Connected':type==='error'?'📡 Error':'📡 Syncing...';
+  document.getElementById('last-sync-time').textContent=msg.includes('—')?msg.split('—')[1].trim():'';
+}
+
+// Start auto-pull timer
+function startAutoSync(){
+  clearInterval(pullTimer);
+  const cfg=getConfig();
+  const interval=(cfg.pullInterval!==undefined?cfg.pullInterval:15)*1000;
+  if(interval>0&&cfg.bin&&cfg.key){
+    // First pull immediately
+    pullData(false);
+    pullTimer=setInterval(()=>pullData(false),interval);
+    setSyncStatus('ok','Connected — pulling every '+(interval/1000)+'s');
+  }
+}
+
+function clearConfigBtn(){
+  if(!confirm('Sync config reset karo?')) return;
+  localStorage.removeItem('brs_cfg');
+  clearInterval(pullTimer);
+  document.getElementById('cfg-bin').value='';
+  document.getElementById('cfg-key').value='';
+  document.getElementById('sb-sync-status').textContent='📡 Sync: Not configured';
+  document.getElementById('live-status').innerHTML='';
+  document.getElementById('dash-sync-bar').style.display='none';
+  showToast('Config reset ho gaya');
+}
+
+// ══════════════════════════════════════════════
+//  BACKUP
+// ══════════════════════════════════════════════
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bansal-backup-'+todayStr()+'.json';
+  a.click();
+  showToast('Backup download ho gaya!');
+}
+function importJSON(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(confirm('Import karega current data ko replace. Continue?')){
+        DB=data; saveLocal(); renderDashboard(); showToast('Data import ho gaya!');
+      }
+    }catch(err){ showToast('Invalid file!',true); }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+function clearAllData(){
+  if(!confirm('SAAAAAAB data delete ho jayega! Sure?')) return;
+  if(!confirm('Bilkul pakka?')) return;
+  DB={sales:[],expenses:[],staff:[],contributions:[],settlements:[],inventory:[],attendance:{}};
+  saveLocal(); renderDashboard(); showToast('Sab data delete ho gaya');
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+loadLocal();
+renderDashboard();
+renderAttPage();
+const _cfg=getConfig();
+if(_cfg.bin&&_cfg.key){
+  startAutoSync();
+}
+</script>
+</body>
+</html>
